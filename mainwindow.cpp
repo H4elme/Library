@@ -36,9 +36,9 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent) {
         rqst.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
 
         QJsonObject book {
-            {"Name", nameInput->getInput()},
-            {"Date", dateInput->getInput()},
-            {"Author", authorInput->getInput()}
+            {"name", nameInput->getInput()},
+            {"date", dateInput->getInput()},
+            {"author", authorInput->getInput()}
         };
 
         QJsonDocument doc(book);

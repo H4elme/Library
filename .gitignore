@@ -2,3 +2,4 @@
 .qtcreator
 build
 __pycache__
+*.db

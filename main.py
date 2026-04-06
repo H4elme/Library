@@ -1,24 +1,13 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
-app = FastAPI()
+from db import *
+from contextlib import asynccontextmanager
 
-class Book(BaseModel):
-    Name : str
-    Date : int
-    Author : str
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
 
-books : dict[int : dict[str, str | int]] = {
-    1: {
-        "Name": "Romeo and Juliett",
-        "Date": 1597,
-        "Author": "William Shakespeare"
-    },
-    2: {
-        "Name": "goo goo",
-        "Date": 2026,
-        "Author": "gaa gaa"
-    }
-}
+app = FastAPI(lifespan = lifespan)
 
 @app.get("/")
 def index():
@@ -26,20 +15,23 @@ def index():
 
 @app.get("/books")
 def all_books():
-    return books
+    books : list[Book] = select_all_books()
+    result : list[dict] = []
+    for book in books:
+        result.append(toJson(book))
+    return result
 
 @app.get("/books/{book_id}")
 def get_book(book_id: int):
-    return books[book_id]
+    book : Book | None =  select_book(book_id)
+    return {"Error": "No such ID"} if book == None else toJson(book)
+    
 
 @app.post("/books/add-book")
-def add_book(*, book_id : int | None = None, book : Book):
-    if book_id == None:
-        for i in range(len(books) + 1):
-            if i not in books:
-                book_id = i
-                break
-    if book_id in books:
-        return {"Error:" "ID taken"}
-    books[book_id] = book
-    return books[book_id]
+def add_book(book : Book):
+    new_id = book.id if book.id != None else None
+    if new_id != None and get_book(new_id) != None:
+        return {"Error": "ID already taken"}
+    insert_book(book)
+    new_id = book.id
+    return get_book(new_id)
