@@ -2,9 +2,9 @@ from sqlmodel import Session, SQLModel, Field, create_engine, select
 
 class Book(SQLModel, table = True):
     id : int | None = Field(default = None, primary_key = True)
-    name: str
-    date : int
-    author : str
+    name: str = None
+    date : int = None
+    author : str = None
 
 def toJson(book : Book):
     return {book.id : {

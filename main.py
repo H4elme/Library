@@ -29,9 +29,9 @@ def get_book(book_id: int):
 
 @app.post("/books/add-book")
 def add_book(book : Book):
-    new_id = book.id if book.id != None else None
-    if new_id != None and get_book(new_id) != None:
+    if book.id != None and get_book(book.id) != None:
         return {"Error": "ID already taken"}
+    if not book.name or not book.date or not book.author:
+        return {"Error": "Incomplete record"}
     insert_book(book)
-    new_id = book.id
-    return get_book(new_id)
+    return get_book(book.id)
